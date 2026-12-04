@@ -24,7 +24,7 @@ bevy_color = { version = "0.20.1", default-features = false, features = [
 	"libm",
 ] }
 clap = { version = "4.6.7", features = ["derive"] }
-eframe = { version = "0.37.0", default-features = false, features = [
+eframe = { version = "0.38.0", default-features = false, features = [
 	"accesskit",
 	"glow",
 	"links",
@@ -33,11 +33,11 @@ eframe = { version = "0.37.0", default-features = false, features = [
 	"persistence",
 	"web_screen_reader",
 ] }
-egui = { version = "0.37.0", default-features = false, features = [
+egui = { version = "0.38.0", default-features = false, features = [
 	"rayon",
 	"persistence",
 ] }
-egui_extras = { version = "0.37.0", default-features = false, features = [
+egui_extras = { version = "0.38.0", default-features = false, features = [
 	"serde",
 	"svg",
 ] }

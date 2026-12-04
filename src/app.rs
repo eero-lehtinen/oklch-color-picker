@@ -1000,8 +1000,17 @@ impl App {
                         ("Esc/Enter", "Back/Submit"),
                     ];
 
+                    // 8x3 px between cells and nothing around the table, so the help
+                    // still fits the default window size without scrolling.
                     let table = TableBuilder::new(ui)
                         .striped(true)
+                        .cell_margin(Margin {
+                            left: 4,
+                            right: 4,
+                            top: 1,
+                            bottom: 2,
+                        })
+                        .edge_margin(false)
                         .column(Column::exact(100.))
                         .column(Column::remainder());
 
