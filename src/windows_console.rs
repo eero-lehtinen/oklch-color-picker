@@ -1,28 +1,33 @@
-use windows_sys::Win32::{
-    Foundation::INVALID_HANDLE_VALUE,
-    System::Console::{
-        ATTACH_PARENT_PROCESS, AttachConsole, GetStdHandle, STD_ERROR_HANDLE, STD_INPUT_HANDLE,
-        STD_OUTPUT_HANDLE, SetStdHandle,
-    },
+use std::ptr::null_mut;
+
+use windows_sys::Win32::System::Console::{
+    FreeConsole, GetConsoleMode, GetConsoleProcessList, GetStdHandle, STD_ERROR_HANDLE,
+    STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, SetStdHandle,
 };
 
-pub fn attach_parent() {
+/// Closes the console window that Windows before 11 24H2 opens when the picker is
+/// launched outside a terminal, e.g. from Explorer. Newer versions don't open it
+/// because of `consoleAllocationPolicy` in `windows.manifest`.
+pub fn free_own_console() {
     // SAFETY: Called during startup, before any application threads are started.
-    // These handles are borrowed from the process and are never closed here.
     unsafe {
-        let handles = [STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE]
-            .map(|kind| (kind, GetStdHandle(kind)));
-
-        // Attaching can replace standard handles. Keep inherited pipes and files so
-        // shell redirection and callers capturing the selected color still work.
-        // Failure is expected when launched without a console, e.g. from Explorer.
-        if AttachConsole(ATTACH_PARENT_PROCESS) == 0 {
+        // A console shared with a shell has at least two processes attached.
+        let mut pids = [0u32; 2];
+        if GetConsoleProcessList(pids.as_mut_ptr(), pids.len() as u32) != 1 {
             return;
         }
 
-        for (kind, handle) in handles {
-            if !handle.is_null() && handle != INVALID_HANDLE_VALUE {
-                SetStdHandle(kind, handle);
+        // Inherited pipes and files stay usable, so callers can still capture output.
+        let console_handles = [STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE].map(|kind| {
+            let mut mode = 0;
+            (kind, GetConsoleMode(GetStdHandle(kind), &mut mode) != 0)
+        });
+
+        FreeConsole();
+
+        for (kind, is_console) in console_handles {
+            if is_console {
+                SetStdHandle(kind, null_mut());
             }
         }
     }

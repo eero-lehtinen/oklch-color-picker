@@ -1,4 +1,5 @@
-#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+// Console subsystem on Windows too, so shells wait for the picker and capture the
+// selected color. `windows.manifest` keeps it from opening a console window.
 
 use bevy_color::{Color, Oklcha};
 use formats::ColorFormat;
@@ -25,7 +26,7 @@ fn main() -> ExitCode {
     use formats::{format_color, parse_color, parse_color_unknown_format};
 
     #[cfg(windows)]
-    windows_console::attach_parent();
+    windows_console::free_own_console();
 
     log_startup::init();
 
