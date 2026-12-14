@@ -4,7 +4,7 @@
 
 <img width="100%" alt="image" src="https://github.com/user-attachments/assets/5507a0a1-7e95-4848-acd9-cd3b799461f0" />
 
-Try the web demo: https://oklch.eerolehtinen.fi/
+Use it in the browser: https://oklch.eerolehtinen.fi/
 
 **NOTE:** This is an application, even though crates.io detects it as a library. The "library" part only exposes lua bindings for color parsing in Neovim.
 
